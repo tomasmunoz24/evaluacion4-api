@@ -1,7 +1,0 @@
-SECRET_KEY=cambia-esto-por-una-clave-larga-y-aleatoria
-DEBUG=True
-ALLOWED_HOSTS=localhost,127.0.0.1
-GOOGLE_CLIENT_ID=xxxx.apps.googleusercontent.com
-GOOGLE_CLIENT_SECRET=xxxx
-# Opcional (requiere facturación): GOOGLE_MAPS_API_KEY=
-# DATABASE_URL=postgres://usuario:clave@host:5432/db   (en Render se define solo)
