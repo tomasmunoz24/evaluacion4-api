@@ -141,7 +141,13 @@ CORS_ALLOWED_ORIGINS = [
     o for o in os.environ.get("CORS_ALLOWED_ORIGINS", "").split(",") if o
 ]
 
-# Integración externa: Google Maps (Geocoding API)
+# Integración externa: Google OAuth 2.0 (Iniciar sesión con Google)
+GOOGLE_CLIENT_ID = os.environ.get("GOOGLE_CLIENT_ID", "")
+GOOGLE_CLIENT_SECRET = os.environ.get("GOOGLE_CLIENT_SECRET", "")
+# Opcional: si se omite, se calcula con la URL de la petición
+GOOGLE_REDIRECT_URI = os.environ.get("GOOGLE_REDIRECT_URI", "")
+
+# Integración opcional: Google Maps (Geocoding API, requiere facturación)
 GOOGLE_MAPS_API_KEY = os.environ.get("GOOGLE_MAPS_API_KEY", "")
 
 # Seguridad en producción (Render sirve detrás de proxy HTTPS)

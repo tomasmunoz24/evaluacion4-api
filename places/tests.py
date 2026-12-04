@@ -54,3 +54,45 @@ class ApiTests(APITestCase):
         r = self.client.post("/api/places/", {"name": "Sin mapa", "address": "Algún lugar"})
         self.assertEqual(r.status_code, 201)
         self.assertIsNone(r.data["latitude"])
+
+
+from django.test import override_settings  # noqa: E402
+
+
+@override_settings(GOOGLE_CLIENT_ID="cid", GOOGLE_CLIENT_SECRET="secret")
+class GoogleOAuthTests(APITestCase):
+    INFO = {"aud": "cid", "iss": "accounts.google.com", "email": "ana@gmail.com",
+            "email_verified": "true", "given_name": "Ana", "family_name": "Pérez"}
+
+    def test_login_redirects_to_google(self):
+        r = self.client.get("/api/auth/google/login/")
+        self.assertEqual(r.status_code, 302)
+        self.assertIn("accounts.google.com", r["Location"])
+        self.assertIn("client_id=cid", r["Location"])
+
+    def test_callback_rejects_bad_state(self):
+        r = self.client.get("/api/auth/google/callback/?code=x&state=falso")
+        self.assertEqual(r.status_code, 400)
+
+    @patch("places.google_oauth.verify_id_token", return_value=INFO)
+    @patch("places.google_oauth.exchange_code", return_value="tok")
+    def test_full_flow_returns_jwt_and_usable_token(self, *_):
+        loc = self.client.get("/api/auth/google/login/")["Location"]
+        state = loc.split("state=")[1].split("&")[0]
+        r = self.client.get(f"/api/auth/google/callback/?code=abc&state={state}")
+        self.assertEqual(r.status_code, 200)
+        self.assertIn("access", r.data)
+        self.assertEqual(User.objects.get(email="ana@gmail.com").username, "ana")
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {r.data['access']}")
+        self.assertEqual(self.client.get("/api/places/").status_code, 200)
+
+    @patch("places.google_oauth.verify_id_token", return_value=INFO)
+    def test_id_token_endpoint_reuses_existing_user(self, _):
+        User.objects.create_user("ana", email="ana@gmail.com", password="x")
+        r = self.client.post("/api/auth/google/", {"id_token": "t"})
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(User.objects.filter(email="ana@gmail.com").count(), 1)
+
+    @override_settings(GOOGLE_CLIENT_ID="")
+    def test_not_configured(self):
+        self.assertEqual(self.client.get("/api/auth/google/login/").status_code, 503)

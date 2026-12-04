@@ -11,7 +11,9 @@ services:
         generateValue: true
       - key: DEBUG
         value: "False"
-      - key: GOOGLE_MAPS_API_KEY
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
         sync: false
       - key: DATABASE_URL
         fromDatabase:

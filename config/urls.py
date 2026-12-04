@@ -8,7 +8,12 @@ from rest_framework_simplejwt.views import (
     TokenRefreshView,
 )
 
-from places.views import RegisterView
+from places.views import (
+    GoogleCallbackView,
+    GoogleLoginView,
+    GoogleTokenView,
+    RegisterView,
+)
 
 
 def health(request):
@@ -22,6 +27,9 @@ urlpatterns = [
     path("api/auth/register/", RegisterView.as_view(), name="register"),
     path("api/auth/token/", TokenObtainPairView.as_view(), name="token_obtain"),
     path("api/auth/token/refresh/", TokenRefreshView.as_view(), name="token_refresh"),
+    path("api/auth/google/login/", GoogleLoginView.as_view(), name="google_login"),
+    path("api/auth/google/callback/", GoogleCallbackView.as_view(), name="google_callback"),
+    path("api/auth/google/", GoogleTokenView.as_view(), name="google_token"),
     path("api/auth/logout/", TokenBlacklistView.as_view(), name="logout"),
     # Recursos
     path("api/", include("places.urls")),
